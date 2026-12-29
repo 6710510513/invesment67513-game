@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เกมจัดสรรเงินลงทุนออนไลน์</title>
+  <!-- นำเข้าฟอนต์ภาษาไทยสวยๆ (Prompt) -->
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; font-family: 'Prompt', sans-serif; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 800px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      margin-bottom: 20px;
+    }
+
+    h1, h2, h3 { margin-top: 0; }
+    .hidden { display: none !important; }
+
+    /* Badge สถานะเกม */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      border: 1px solid #e2e8f0;
+    }
+    .badge {
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .badge-open { background: #dcfce7; color: #166534; }
+    .badge-locked { background: #fee2e2; color: #991b1b; }
+
+    /* ช่องกรอกข้อมูลและปุ่ม */
+    label { display: block; font-weight: 500; margin-bottom: 6px; }
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 1rem;
+      outline: none;
+      transition: 0.2s;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+    input:disabled { background: #e2e8f0; cursor: not-allowed; }
+
+    button {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); margin-top: 10px; }
+    .btn-secondary:hover:not(:disabled) { background: #cbd5e1; }
+    button:disabled { background: #94a3b8; cursor: not-allowed; opacity: 0.7; }
+
+    /* แถบข้อมูล 4 ค่า ด้านบนหน้า 2 */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .summary-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 12px;
+      border-radius: 12px;
+      text-align: center;
+    }
+    .summary-label { font-size: 0.85rem; color: var(--muted); }
+    .summary-value { font-size: 1.25rem; font-weight: 700; margin-top: 4px; }
+    .text-danger { color: var(--danger) !important; }
+    .text-success { color: var(--success) !important; }
+
+    /* ตารางสินทรัพย์ 14 ตัว */
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .asset-item {
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+    }
+
+    /* กล่องประกันภัย */
+    .insurance-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 14px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      cursor: pointer;
+    }
+    .insurance-box input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+    }
+
+    /* กล่องข้อความแจ้งเตือน */
+    .alert {
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-weight: 500;
+    }
+    .alert-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .alert-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .alert-info { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ============================= -->
+  <!-- หน้าที่ 1: หน้าเข้าสู่ระบบ (Login) -->
+  <!-- ============================= -->
+  <div id="login-screen" class="card">
+    <h1 style="text-align: center;">🏦 เกมจัดสรรเงินลงทุน</h1>
+    
+    <!-- แถบแสดงรอบและสถานะ -->
+    <div class="status-bar">
+      <div>รอบปัจจุบัน: <strong id="login-round">กำลังโหลด...</strong></div>
+      <div>สถานะ: <span id="login-status-badge" class="badge">กำลังโหลด...</span></div>
+    </div>
+
+    <!-- กล่องแจ้งเตือน (แสดงตอนระบบปิด หรือใส่ ID ผิด) -->
+    <div id="login-alert" class="alert hidden"></div>
+
+    <!-- ฟอร์มกรอก ID -->
+    <div style="margin-bottom: 16px;">
+      <label for="player-id-input">รหัสผู้เล่น (ID 3 หลัก เช่น 001 - 100)</label>
+      <input type="text" id="player-id-input" maxlength="3" placeholder="กรอกรหัส เช่น 001" inputmode="numeric">
+    </div>
+
+    <button id="login-btn" class="btn-primary" onclick="handleLogin()" disabled>เข้าสู่ระบบ</button>
+    <button id="refresh-btn" class="btn-secondary" onclick="loadInitialData()">🔄 รีเฟรชเช็คสถานะ</button>
+  </div>
+
+  <!-- ===================================== -->
+  <!-- หน้าที่ 2: หน้าจัดสรรเงินลงทุน (Allocation) -->
+  <!-- ===================================== -->
+  <div id="game-screen" class="card hidden">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <h2 style="margin: 0;">📊 จัดสรรเงินลงทุน</h2>
+      <button onclick="logout()" style="width: auto; padding: 6px 14px; font-size: 0.9rem; background: #e2e8f0; color: #334155;">ออกจากระบบ</button>
+    </div>
+
+    <!-- แถบข้อมูล 4 ค่า ด้านบน -->
+    <div class="summary-grid">
+      <div class="summary-box">
+        <div class="summary-label">รหัสผู้เล่น (ID)</div>
+        <div class="summary-value" id="display-id">-</div>
+      </div>
+      <div class="summary-box">
+        <div class="summary-label">รอบปัจจุบัน</div>
+        <div class="summary-value" id="display-round">-</div>
+      </div>
+      <div class="summary-box">
+        <div class="summary-label">งบลงทุนที่ใช้ได้ (นิ่ง)</div>
+        <div class="summary-value" id="display-budget">0</div>
+      </div>
+      <div class="summary-box">
+        <div class="summary-label">เงินคงเหลือจัดสรร</div>
+        <div class="summary-value text-success" id="display-remaining">0</div>
+      </div>
+    </div>
+
+    <!-- รายการสินทรัพย์ 14 ตัว (สร้างอัตโนมัติจาก Settings!A2:A15) -->
+    <h3>เลือกจำนวนเงินลงทุนในแต่ละหลักทรัพย์ (บาท)</h3>
+    <div id="asset-list" class="asset-grid"></div>
+
+    <!-- ส่วนประกันภัยความเสี่ยง -->
+    <label class="insurance-box" for="insurance-check">
+      <input type="checkbox" id="insurance-check" onchange="calculateRemaining()">
+      <div>
+        <strong>ซื้อประกันภัยความเสี่ยง</strong> (10,000 บาท/รอบ)<br>
+        <small style="color: var(--muted);">คุ้มครองเฉพาะรอบที่ซื้อ หักออกจากเงินคงเหลือจัดสรรทันที</small>
+      </div>
+    </label>
+
+    <!-- ส่วนเลือกเลขนำโชค 1-10 -->
+    <div style="margin-bottom: 20px;">
+      <label for="lucky-number">🎲 เลือกเลขนำโชค (1 - 10)</label>
+      <select id="lucky-number">
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+        <option value="6">6</option>
+        <option value="7">7</option>
+        <option value="8">8</option>
+        <option value="9">9</option>
+        <option value="10">10</option>
+      </select>
+    </div>
+
+    <!-- กล่องแจ้งเตือนผลการส่ง -->
+    <div id="submit-alert" class="alert hidden"></div>
+
+    <!-- ปุ่มกดส่งข้อมูล -->
+    <button id="submit-btn" class="btn-primary" onclick="handleSubmit()">✅ ส่งแผนการลงทุน</button>
+  </div>
+
+</div>
+
+<script>
+  // ลิงก์ Web App API ล่าสุดของคุณ
+  const API_URL = "https://script.google.com/macros/s/AKfycbwdYpbDSyOh5MkOpe4pUdSKYr7Jh9LqDfNpizBUtR62b-B1UbksxhO8QIrKuHnWTFOZSg/exec";
+
+  // ตัวแปรเก็บสถานะเกมไว้ใช้งานในหน้าเว็บ
+  let gameState = {
+    round: "",
+    status: "",
+    assets: [],
+    playerId: "",
+    budget: 0
+  };
+
+  const INSURANCE_COST = 10000;
+
+  // เมื่อเปิดหน้าเว็บขึ้นมา ให้ไปดึงข้อมูลรอบและสถานะทันที
+  window.addEventListener('DOMContentLoaded', loadInitialData);
+
+  // ==========================================
+  // ฟังก์ชันช่วยแปลงตัวเลขให้มีลูกน้ำ (เช่น 100,000)
+  // ==========================================
+  function formatMoney(num) {
+    return Number(num).toLocaleString('th-TH', { maximumFractionDigits: 2 });
+  }
+
+  // ==========================================
+  // 1. ดึงข้อมูลเริ่มต้น (รอบ, สถานะ, รายชื่อ 14 หลักทรัพย์)
+  // ==========================================
+  async function loadInitialData() {
+    const loginBtn = document.getElementById('login-btn');
+    const idInput = document.getElementById('player-id-input');
+    const statusBadge = document.getElementById('login-status-badge');
+    const roundEl = document.getElementById('login-round');
+    const alertBox = document.getElementById('login-alert');
+
+    statusBadge.textContent = 'กำลังเช็ก...';
+    statusBadge.className = 'badge';
+    loginBtn.disabled = true;
+    idInput.disabled = true;
+    alertBox.classList.add('hidden');
+
+    try {
+      const response = await fetch(`${API_URL}?action=init`);
+      const data = await response.json();
+
+      gameState.round = data.round;
+      gameState.status = data.status;
+      gameState.assets = data.assets || [];
+
+      roundEl.textContent = `รอบที่ ${data.round}`;
+
+      if (data.status === 'Open') {
+        statusBadge.textContent = 'Open (เปิดรับส่งแผน)';
+        statusBadge.className = 'badge badge-open';
+        loginBtn.disabled = false;
+        idInput.disabled = false;
+      } else {
+        statusBadge.textContent = 'Locked (ปิดระบบ)';
+        statusBadge.className = 'badge badge-locked';
+        loginBtn.disabled = true;
+        idInput.disabled = true;
+        showAlert('login-alert', 'ระบบปิดรับส่งแผนชั่วคราว', 'danger');
+      }
+    } catch (error) {
+      statusBadge.textContent = 'เชื่อมต่อผิดพลาด';
+      statusBadge.className = 'badge badge-locked';
+      showAlert('login-alert', 'ไม่สามารถเชื่อมต่อกับ Google Sheets ได้ กรุณากดรีเฟรชอีกครั้ง', 'danger');
+      console.error(error);
+    }
+  }
+
+  // ==========================================
+  // 2. กดปุ่มเข้าสู่ระบบ (ตรวจสอบ ID และดึงงบ)
+  // ==========================================
+  async function handleLogin() {
+    const rawId = document.getElementById('player-id-input').value.trim();
+    const loginBtn = document.getElementById('login-btn');
+
+    if (!rawId || isNaN(rawId) || Number(rawId) < 1 || Number(rawId) > 100) {
+      showAlert('login-alert', 'กรุณากรอกรหัสผู้เล่นเป็นตัวเลข 001 - 100 เท่านั้น', 'danger');
+      return;
+    }
+
+    // บังคับเป็นข้อความ 3 หลัก เช่น 1 -> "001"
+    const formattedId = rawId.padStart(3, '0');
+    loginBtn.disabled = true;
+    loginBtn.textContent = 'กำลังตรวจสอบ...';
+
+    try {
+      const response = await fetch(`${API_URL}?action=login&id=${encodeURIComponent(formattedId)}`);
+      const result = await response.json();
+
+      if (result.success) {
+        gameState.playerId = result.playerId;
+        gameState.budget = Number(result.budget);
+
+        // เตรียมหน้า 2 และสลับหน้าจอ
+        setupGameScreen();
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('game-screen').classList.remove('hidden');
+      } else {
+        showAlert('login-alert', result.message, 'danger');
+      }
+    } catch (error) {
+      showAlert('login-alert', 'เกิดข้อผิดพลาดในการตรวจสอบ ID กรุณาลองใหม่', 'danger');
+      console.error(error);
+    } finally {
+      loginBtn.disabled = false;
+      loginBtn.textContent = 'เข้าสู่ระบบ';
+    }
+  }
+
+  // ==========================================
+  // 3. สร้างหน้าจอจัดสรรเงินลงทุน (หน้าที่ 2)
+  // ==========================================
+  function setupGameScreen() {
+    document.getElementById('display-id').textContent = gameState.playerId;
+    document.getElementById('display-round').textContent = gameState.round;
+    document.getElementById('display-budget').textContent = `${formatMoney(gameState.budget)} ฿`;
+
+    // ล้างค่าเก่า
+    document.getElementById('insurance-check').checked = false;
+    document.getElementById('lucky-number').value = "1";
+    document.getElementById('submit-alert').classList.add('hidden');
+
+    // สร้างช่องกรอกเงิน 14 หลักทรัพย์จากข้อมูลจริงในชีต
+    const assetListEl = document.getElementById('asset-list');
+    assetListEl.innerHTML = '';
+
+    gameState.assets.forEach((assetName, index) => {
+      const item = document.createElement('div');
+      item.className = 'asset-item';
+      item.innerHTML = `
+        <label for="asset-${index}">${assetName}</label>
+        <input type="number" id="asset-${index}" class="asset-input" min="0" value="0" oninput="calculateRemaining()">
+      `;
+      assetListEl.appendChild(item);
+    });
+
+    calculateRemaining();
+  }
+
+  // ==========================================
+  // 4. คำนวณเงินคงเหลือแบบ Real-time
+  // ==========================================
+  function calculateRemaining() {
+    let totalInvested = 0;
+    const inputs = document.querySelectorAll('.asset-input');
+
+    inputs.forEach(input => {
+      const val = Number(input.value);
+      if (!isNaN(val) && val > 0) {
+        totalInvested += val;
+      }
+    });
+
+    const hasInsurance = document.getElementById('insurance-check').checked;
+    const insuranceCost = hasInsurance ? INSURANCE_COST : 0;
+
+    const remaining = gameState.budget - totalInvested - insuranceCost;
+    const remainingEl = document.getElementById('display-remaining');
+    const submitBtn = document.getElementById('submit-btn');
+
+    remainingEl.textContent = `${formatMoney(remaining)} ฿`;
+
+    if (remaining < 0) {
+      remainingEl.classList.remove('text-success');
+      remainingEl.classList.add('text-danger');
+      submitBtn.disabled = true;
+      submitBtn.textContent = '❌ เงินคงเหลือติดลบ ไม่สามารถส่งได้';
+    } else {
+      remainingEl.classList.remove('text-danger');
+      remainingEl.classList.add('text-success');
+      submitBtn.disabled = false;
+      submitBtn.textContent = '✅ ส่งแผนการลงทุน';
+    }
+  }
+
+  // ==========================================
+  // 5. ส่งแผนการลงทุนไปบันทึกใน RawData
+  // ==========================================
+  async function handleSubmit() {
+    const submitBtn = document.getElementById('submit-btn');
+    const inputs = document.querySelectorAll('.asset-input');
+    const investments = [];
+
+    inputs.forEach(input => {
+      const val = Number(input.value);
+      investments.push(!isNaN(val) && val > 0 ? val : 0);
+    });
+
+    const payload = {
+      playerId: gameState.playerId,
+      investments: investments,
+      insurance: document.getElementById('insurance-check').checked,
+      luckyNumber: Number(document.getElementById('lucky-number').value)
+    };
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'กำลังบันทึกข้อมูล...';
+
+    try {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        showAlert('submit-alert', `🎉 ${result.message}`, 'success');
+      } else {
+        showAlert('submit-alert', `⚠️ ${result.message}`, 'danger');
+      }
+    } catch (error) {
+      showAlert('submit-alert', 'เกิดข้อผิดพลาดในการส่งข้อมูล กรุณาลองอีกครั้ง', 'danger');
+      console.error(error);
+    } finally {
+      calculateRemaining(); // เช็กปุ่มกลับคืนตามยอดเงินจริง
+    }
+  }
+
+  // ฟังก์ชันช่วยแสดงกล่องแจ้งเตือน
+  function showAlert(elementId, message, type) {
+    const el = document.getElementById(elementId);
+    el.textContent = message;
+    el.className = `alert alert-${type}`;
+    el.classList.remove('hidden');
+  }
+
+  // ฟังก์ชันออกจากระบบกลับหน้าแรก
+  function logout() {
+    document.getElementById('game-screen').classList.add('hidden');
+    document.getElementById('login-screen').classList.remove('hidden');
+    loadInitialData();
+  }
+</script>
+
+</body>
+</html>
